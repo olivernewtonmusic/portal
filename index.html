@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Song requests | Oliver Newton</title>
+<meta name="description" content="Pick the songs for your event from Oliver Newton's DJ library.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07070c">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* VOICE  occasion: a customer planning their party, so warm, quick and clear
+     IDEA   Oliver's crate, opened up: flick through it and put records in three piles
+     PICTURE PIN screen: the signature waveform fills with the gradient as each digit goes in
+     COLOUR same as the main site: near-black, white, gradient mint #10daa4 to azure #3ea8ff to violet #9b6bff
+     TYPE   Unbounded for titles, Manrope for text
+     LAYOUT laptop: library list with the request list beside it; phone: library, with the list one tap away */
+  :root{
+    color-scheme:dark;
+    --bg:#07070c;
+    --bg-2:#141417;
+    --bg-3:#1c1c22;
+    --ink:#f5f5fa;
+    --muted:#a6a6bc;
+    --line:rgba(255,255,255,.09);
+    --line-2:rgba(255,255,255,.18);
+    --line-ctl:rgba(255,255,255,.38);
+    --mint:#10daa4;
+    --azure:#3ea8ff;
+    --violet:#9b6bff;
+    --rose:#ff8197;
+    --grad:linear-gradient(110deg,#10daa4 0%,#3ea8ff 52%,#9b6bff 100%);
+    --gutter:clamp(1rem,4vw,2.5rem);
+    --edge:max(var(--gutter),env(safe-area-inset-left),env(safe-area-inset-right));
+    --display:'Unbounded','Arial Black',system-ui,sans-serif;
+    --body:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --ease:cubic-bezier(.2,.7,.2,1);
+    --top:64px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-tap-highlight-color:rgba(16,218,164,.18)}
+  body.locked{overflow:hidden}
+  main{flex:1}
+  h1,h2,h3,p,ul{margin:0}
+  ul{padding:0;list-style:none}
+  a{color:inherit}
+  a,button{touch-action:manipulation}
+  button,input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:6px}
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .wrap{width:min(1200px,100% - 2*var(--edge));margin-inline:auto}
+  .skip{position:fixed;left:1rem;top:-5rem;z-index:100;padding:.75rem 1.25rem;border-radius:999px;background:#fff;color:#07070c;font-weight:700;text-decoration:none}
+  .skip:focus{top:1rem}
+  .eyebrow{font-weight:800;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mint)}
+  .lead{color:#d6d6e4;font-size:clamp(1.02rem,1.4vw,1.12rem)}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.8rem 1.5rem;border-radius:999px;border:1px solid transparent;font-size:1rem;font-weight:700;line-height:1.2;text-decoration:none;cursor:pointer;transition:background-position .5s,background-color .2s,border-color .2s,transform .2s,opacity .2s}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn-grad{background:var(--grad);background-size:160% 100%;background-position:0 0;color:#07070c}
+  .btn-grad:hover{background-position:100% 0}
+  .btn-ghost{background:transparent;border-color:var(--line-ctl);color:var(--ink)}
+  .btn-ghost:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.6)}
+  .link-btn{display:inline-flex;align-items:center;min-height:44px;padding:.5rem .9rem;border:0;border-radius:999px;background:none;color:var(--muted);font-weight:700;font-size:.95rem;cursor:pointer;transition:color .2s,background .2s}
+  .link-btn:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+  .text-btn{padding:0;border:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--mint);text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer}
+
+  /* Top bar */
+  .top{position:sticky;top:0;z-index:40;background:rgba(7,7,12,.84);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .top-in{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:var(--top)}
+  .brand{display:inline-flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--ink);min-width:0}
+  .brand img{height:40px;width:auto}
+  .brand span{font-family:var(--display);font-weight:600;font-size:.95rem;letter-spacing:.04em;white-space:nowrap}
+  .top-actions{display:flex;gap:.1rem;flex-shrink:0}
+
+  /* Stage light, as on the main site */
+  .stage{background:radial-gradient(55% 70% at 5% 0%,rgba(16,218,164,.18),transparent 70%),radial-gradient(50% 70% at 95% 10%,rgba(155,107,255,.26),transparent 70%)}
+
+  /* PIN gate */
+  .gate{display:grid;place-items:center;min-height:calc(100dvh - var(--top) - 90px);padding:clamp(2.5rem,8vw,5rem) var(--edge)}
+  .gate-card{width:min(31rem,100%);text-align:center}
+  .gate h1{font-family:var(--display);font-weight:700;font-size:clamp(2rem,6.4vw,3.1rem);line-height:1.02;letter-spacing:-.035em;margin:.7rem 0 .9rem;text-wrap:balance}
+  .pin-field{position:relative;width:min(19.5rem,100%);height:4.6rem;margin:2.2rem auto 0}
+  .pin-boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;height:100%}
+  .pin-boxes span{display:grid;place-items:center;border:1px solid var(--line-ctl);border-radius:16px;background:var(--bg-2);font-family:var(--display);font-weight:600;font-size:1.9rem;transition:border-color .2s,box-shadow .2s}
+  .pin-boxes span.cur{border-color:var(--mint);box-shadow:0 0 0 3px rgba(16,218,164,.22)}
+  .pin-field input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px;caret-color:transparent;cursor:text}
+  .pin-wave{display:block;width:min(19.5rem,100%);height:40px;margin:1.4rem auto 0}
+  .msg{min-height:1.6em;margin-top:.9rem;color:var(--rose);font-weight:700;font-size:.98rem}
+  .gate .btn{margin-top:.6rem;min-width:13rem}
+  .small{margin-top:2rem;color:var(--muted);font-size:.95rem}
+  .small a{color:var(--ink);font-weight:700;text-decoration-color:var(--mint);text-decoration-thickness:2px;text-underline-offset:4px}
+
+  /* Loading */
+  .loading{display:grid;place-items:center;gap:1rem;min-height:60vh;color:var(--muted);font-weight:600}
+  .bars{display:flex;align-items:center;gap:4px;height:28px}
+  .bars i{width:4px;height:40%;border-radius:2px;background:var(--grad);background-size:400% 100%}
+  .bars i:nth-child(2){height:80%;background-position:33% 0}.bars i:nth-child(3){height:55%;background-position:66% 0}.bars i:nth-child(4){height:100%;background-position:100% 0}.bars i:nth-child(5){height:45%}
+
+  /* Intro */
+  .intro{padding-block:clamp(2.25rem,6vw,4rem) clamp(1.75rem,3.5vw,2.5rem)}
+  .intro h1{font-family:var(--display);font-weight:700;font-size:clamp(2.3rem,6.5vw,4.4rem);line-height:.98;letter-spacing:-.035em;margin:.6rem 0 .8rem}
+  .event-line{font-weight:700;font-size:clamp(1rem,1.5vw,1.12rem)}
+  .intro .lead{max-width:42rem;margin-top:.7rem;color:var(--muted)}
+  .nudge{margin-top:1rem;font-size:.98rem;color:#d6d6e4}
+
+  /* Layout */
+  .layout{display:grid;gap:clamp(1.5rem,3vw,2.5rem);padding-bottom:7rem}
+  .layout > *{min-width:0}
+  @media (min-width:960px){
+    .layout{grid-template-columns:minmax(0,1fr) 384px;align-items:start;padding-bottom:4rem}
+  }
+  h2{font-family:var(--display);font-weight:600;font-size:1.3rem;line-height:1.2;letter-spacing:-.01em}
+
+  /* Library */
+  .lib-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
+  .count{color:var(--muted);font-size:.92rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .filters{position:sticky;top:var(--top);z-index:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,13rem) minmax(0,11rem);gap:.6rem;padding:.8rem 0;background:var(--bg)}
+  .filters label{min-width:0}
+  .filters select{width:100%}
+  .search{position:relative}
+  .search svg{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  .search input{width:100%;min-height:52px;padding:.75rem 1rem .75rem 2.85rem;border:1px solid var(--line-ctl);border-radius:14px;background:var(--bg-2);font-size:1rem;-webkit-appearance:none;appearance:none}
+  .search input::placeholder{color:#8f8fa6}
+  .search input:focus{border-color:var(--mint);outline:none;box-shadow:0 0 0 3px rgba(16,218,164,.22)}
+  select{min-height:52px;max-width:100%;padding:.7rem 2.3rem .7rem .95rem;text-overflow:ellipsis;border:1px solid var(--line-ctl);border-radius:14px;background:var(--bg-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a6a6bc' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .9rem center;font-weight:700;font-size:.95rem;-webkit-appearance:none;appearance:none;cursor:pointer}
+  @media (max-width:640px){
+    .filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .search{grid-column:1/-1}
+  }
+  .songs{border-top:1px solid var(--line)}
+  .song{position:relative;border-bottom:1px solid var(--line)}
+  .song::before{content:'';position:absolute;left:0;top:.85rem;bottom:.85rem;width:3px;border-radius:3px;background:transparent}
+  .song.is-must::before{background:var(--mint)}
+  .song.is-want::before{background:var(--azure)}
+  .song.is-avoid::before{background:var(--rose)}
+  .song-main{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;width:100%;padding:.8rem .7rem .8rem 1rem;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;transition:background .15s}
+  .song-main:hover{background:rgba(255,255,255,.04)}
+  .song.open .song-main{background:rgba(255,255,255,.04);border-radius:10px 10px 0 0}
+  .song .t{grid-column:1;font-weight:700;font-size:1.02rem;line-height:1.3}
+  .song .v{font-weight:500;color:var(--muted)}
+  .song .a{grid-column:1;color:#cfcfe0;font-size:.95rem;line-height:1.35}
+  .song .m{grid-column:1;margin-top:.1rem;color:var(--muted);font-size:.82rem}
+  .state{grid-column:2;grid-row:1/span 3;align-self:center;display:inline-flex;align-items:center;gap:.4rem;font-size:.86rem;font-weight:800;white-space:nowrap}
+  .state.add{color:var(--muted)}
+  .state.add svg{flex-shrink:0}
+  .state.must,.state.want,.state.avoid{color:var(--mint)}
+  .state.want{color:var(--azure)}
+  .state.avoid{color:var(--rose)}
+  .state.must::before,.state.want::before,.state.avoid::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+  .choices{display:flex;flex-wrap:wrap;gap:.5rem;padding:.35rem .7rem 1rem 1rem;background:rgba(255,255,255,.04);border-radius:0 0 10px 10px}
+  .choice{min-height:44px;padding:.5rem 1.05rem;border:1px solid var(--line-ctl);border-radius:999px;background:var(--bg);font-weight:800;font-size:.92rem;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+  .choice:hover{border-color:rgba(255,255,255,.65)}
+  .choice.must[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#07070c}
+  .choice.want[aria-pressed=true]{background:var(--azure);border-color:var(--azure);color:#07070c}
+  .choice.avoid[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#07070c}
+  .choice.remove{border-color:transparent;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:4px}
+  .choice.remove:hover{color:var(--ink)}
+  .more{display:flex;margin:1.25rem auto 0}
+  .no-match{padding:2.5rem 1rem;text-align:center;color:var(--muted)}
+  .no-match p{margin-bottom:1rem}
+
+  /* Request list */
+  .panel{background:var(--bg-2);border:1px solid var(--line);border-radius:20px;padding:1.3rem 1.25rem 1.5rem}
+  @media (min-width:960px){
+    .panel{position:sticky;top:calc(var(--top) + 1rem);max-height:calc(100dvh - var(--top) - 2rem);overflow:auto;overscroll-behavior:contain}
+  }
+  .panel-head{display:flex;align-items:center;gap:.75rem}
+  .panel-head h2{flex:1}
+  .panel-head h2:focus{outline:none}
+  .save{font-size:.85rem;font-weight:700;color:var(--muted);white-space:nowrap}
+  .save.err{color:var(--rose)}
+  .close{display:none;place-items:center;width:44px;height:44px;border:1px solid var(--line-2);border-radius:50%;background:none;cursor:pointer}
+  .list-sum{margin-top:.25rem;color:var(--muted);font-size:.92rem}
+  .group{margin-top:1.3rem}
+  .group h3{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem;font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .group h3::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--mint)}
+  .group.want h3::before{background:var(--azure)}
+  .group.avoid h3::before{background:var(--rose)}
+  .group h3 span{color:var(--ink)}
+  .item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.5rem;padding:.75rem 0;border-top:1px solid var(--line)}
+  .item b{display:block;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+  .item .sub{display:block;color:var(--muted);font-size:.88rem;line-height:1.35}
+  .item .status{display:block;margin-top:.15rem;color:var(--mint);font-size:.82rem;font-weight:800}
+  .item .status.wait{color:var(--violet)}
+  .item select{min-height:40px;padding:.35rem 1.9rem .35rem .7rem;border-radius:10px;font-size:.84rem;background-position:right .65rem center;background-color:var(--bg)}
+  .x{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}
+  .x:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+  .note{grid-column:1/-1;width:100%;min-height:40px;padding:.5rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.92rem}
+  .note::placeholder{color:#7e7e95}
+  .note:focus{outline:none;border-color:var(--mint)}
+  .empty-list{margin-top:1rem;color:var(--muted);font-size:.98rem}
+  .ask{margin-top:1.6rem;padding-top:1.3rem;border-top:1px solid var(--line-2)}
+  .ask h3{font-family:var(--display);font-weight:600;font-size:1.02rem}
+  .ask > p{margin:.3rem 0 .9rem;color:var(--muted);font-size:.93rem}
+  .field{display:grid;gap:.3rem;margin-bottom:.75rem;font-size:.88rem;font-weight:700;color:#d6d6e4}
+  .field input,.field textarea,.field select{width:100%;min-height:48px;padding:.6rem .85rem;border:1px solid var(--line-ctl);border-radius:12px;background-color:var(--bg);font-size:1rem;font-weight:500}
+  .field select{font-weight:700;background-position:right .9rem center}
+  .field textarea{min-height:6rem;resize:vertical;line-height:1.45}
+  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px rgba(16,218,164,.2)}
+  .field small{font-weight:500;color:var(--muted)}
+  .ask .btn{width:100%}
+
+  /* Phone: the list slides up over the library */
+  .list-fab{display:none}
+  @media (max-width:959.98px){
+    .panel{position:fixed;inset:0;z-index:60;border:0;border-radius:0;padding:max(1rem,env(safe-area-inset-top)) var(--edge) calc(2rem + env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;transform:translateY(100%);visibility:hidden;transition:transform .35s var(--ease),visibility 0s .35s}
+    .panel.open{transform:none;visibility:visible;transition:transform .35s var(--ease)}
+    .close{display:grid}
+    .list-fab{position:fixed;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));z-index:50;display:inline-flex;align-items:center;gap:.65rem;min-height:56px;padding:.8rem 1.1rem .8rem 1.5rem;border:0;border-radius:999px;background:var(--grad);color:#07070c;font-weight:800;font-size:1rem;box-shadow:0 12px 34px rgba(0,0,0,.55);transform:translateX(-50%);cursor:pointer;white-space:nowrap}
+    .list-fab b{display:grid;place-items:center;min-width:1.8rem;height:1.8rem;padding:0 .45rem;border-radius:999px;background:#07070c;color:#fff;font-size:.88rem}
+  }
+
+  /* Details dialog */
+  dialog{width:min(34rem,100% - 2rem);max-height:calc(100dvh - 2rem);padding:0;border:1px solid var(--line-2);border-radius:22px;background:var(--bg-2);color:var(--ink)}
+  dialog::backdrop{background:rgba(3,3,8,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .dlg{padding:1.5rem clamp(1.1rem,4vw,1.75rem) 1.6rem}
+  .dlg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.4rem}
+  .dlg h2{font-size:1.25rem}
+  .dlg .fixed{margin:.3rem 0 1.2rem;color:var(--muted);font-size:.95rem}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:0 .75rem}
+  .dlg-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.5rem}
+  .dlg-foot p{color:var(--muted);font-size:.85rem;max-width:18rem}
+  .dlg .msg{margin-top:.25rem}
+
+  /* Toast */
+  .toast{position:fixed;left:50%;bottom:calc(5.5rem + env(safe-area-inset-bottom));z-index:80;max-width:calc(100% - 2rem);padding:.75rem 1.15rem;border:1px solid var(--line-2);border-radius:14px;background:#1f1f27;color:var(--ink);font-weight:700;font-size:.95rem;box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;transform:translate(-50%,.6rem);pointer-events:none;transition:opacity .2s,transform .2s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (min-width:960px){.toast{bottom:2rem}}
+
+  /* Footer */
+  .foot{border-top:1px solid var(--line);padding-block:1.5rem calc(1.5rem + env(safe-area-inset-bottom))}
+  .foot-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;color:var(--muted);font-size:.9rem}
+  body.in-app .foot{padding-bottom:calc(6rem + env(safe-area-inset-bottom))}
+  @media (min-width:960px){body.in-app .foot{padding-bottom:1.5rem}}
+
+  @media (max-width:520px){
+    .brand span{display:none}
+    .song .state.add span{display:none}
+  }
+
+  /* Motion: once, transform and opacity only */
+  @media (prefers-reduced-motion:no-preference){
+    .gate-card,.intro{animation:rise .6s var(--ease) both}
+    .bars i{animation:pulse 1s ease-in-out infinite alternate}
+    .bars i:nth-child(2){animation-delay:-.2s}.bars i:nth-child(3){animation-delay:-.4s}.bars i:nth-child(4){animation-delay:-.6s}.bars i:nth-child(5){animation-delay:-.8s}
+    .choices{animation:drop .22s var(--ease) both}
+    .pin-field.shake{animation:shake .4s}
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  @keyframes pulse{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+  @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+  @media (prefers-reduced-motion:reduce){
+    .panel,.toast,.btn{transition:none!important}
+  }
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="https://olivernewton.uk/" aria-label="Oliver Newton, home">
+      <img src="/images/logo.png" alt="" width="425" height="409" onerror="this.remove()">
+      <span translate="no">OLIVER NEWTON</span>
+    </a>
+    <div class="top-actions" id="topActions" hidden>
+      <button class="link-btn" id="detailsBtn" type="button">Your details</button>
+      <button class="link-btn" id="logoutBtn" type="button">Log out</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <noscript><p class="wrap" style="padding:4rem 0">Song requests need JavaScript switched on.</p></noscript>
+
+  <section class="gate stage" id="gate" hidden aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <p class="eyebrow">Song requests</p>
+      <h1 id="gateTitle">Pick the music for your night</h1>
+      <p class="lead">Enter the 4-digit PIN Oliver sent you.</p>
+      <form id="pinForm" novalidate>
+        <div class="pin-field" id="pinField">
+          <div class="pin-boxes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <label class="sr" for="pin">Your 4-digit PIN</label>
+          <input id="pin" name="pin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*" spellcheck="false">
+        </div>
+        <canvas class="pin-wave" id="pinWave" aria-hidden="true"></canvas>
+        <p class="msg" id="pinMsg" role="alert"></p>
+        <button class="btn btn-grad" type="submit" id="pinGo">Open my list</button>
+      </form>
+      <p class="small">No PIN yet? You'll get one when you <a href="https://olivernewton.uk/#book">book Oliver</a>.</p>
+    </div>
+  </section>
+
+  <div class="loading" id="loading" role="status">
+    <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <p id="loadingText">Opening your list…</p>
+  </div>
+
+  <div id="app" hidden>
+    <section class="stage">
+      <div class="wrap intro">
+        <p class="eyebrow">Song requests</p>
+        <h1 id="hello">Hi there</h1>
+        <p class="event-line" id="eventLine" hidden></p>
+        <p class="lead">Search Oliver's library and add the songs you'd love to hear. Mark anything you don't want played. Your list saves as you go, and Oliver sees it straight away.</p>
+        <p class="nudge" id="nudge" hidden>Add your phone number so Oliver can reach you. <button class="text-btn" type="button" id="nudgeBtn">Add your details</button></p>
+      </div>
+    </section>
+
+    <div class="wrap layout">
+      <section class="lib" aria-labelledby="libTitle">
+        <div class="lib-head">
+          <h2 id="libTitle">The library</h2>
+          <p class="count" id="libCount" aria-live="polite"></p>
+        </div>
+        <div class="filters">
+          <div class="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <label class="sr" for="q">Search songs or artists</label>
+            <input id="q" type="search" placeholder="Search songs or artists" autocomplete="off" enterkeyhint="search">
+          </div>
+          <label><span class="sr">Genre</span><select id="genre"><option value="">All genres</option></select></label>
+          <label><span class="sr">Sort</span><select id="sort"><option value="new">Newest first</option><option value="title">Song A–Z</option><option value="artist">Artist A–Z</option></select></label>
+        </div>
+        <ul class="songs" id="songs"></ul>
+        <button class="btn btn-ghost more" id="more" type="button" hidden>Show more songs</button>
+        <div class="no-match" id="noMatch" hidden>
+          <p>Nothing in the library matches that.</p>
+          <button class="btn btn-ghost" type="button" id="askAnyway">Ask Oliver for it</button>
+        </div>
+      </section>
+
+      <aside class="panel" id="panel" aria-labelledby="listTitle">
+        <div class="panel-head">
+          <h2 id="listTitle" tabindex="-1">Your list</h2>
+          <span class="save" id="saveState" aria-live="polite"></span>
+          <button class="close" id="panelClose" type="button" aria-label="Close your list">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <p class="list-sum" id="listSum"></p>
+        <div id="groups"></div>
+        <form class="ask" id="askForm" novalidate>
+          <h3>Can't find a song?</h3>
+          <p>Tell Oliver what it is and he'll try to get it.</p>
+          <label class="field">Song<input id="askTitle" maxlength="200" autocomplete="off"></label>
+          <label class="field">Artist<input id="askArtist" maxlength="200" autocomplete="off"></label>
+          <label class="field">Add it to
+            <select id="askType"><option value="must">Must play</option><option value="want" selected>Would like</option><option value="avoid">Do not play</option></select>
+          </label>
+          <button class="btn btn-ghost" type="submit">Add to my list</button>
+        </form>
+      </aside>
+    </div>
+
+    <button class="list-fab" id="listFab" type="button" aria-controls="panel" aria-expanded="false">Your list <b id="fabCount">0</b></button>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>Your details are only used to organise your booking.</span>
+    <span>&copy; 2026 Oliver Newton, Wigan, UK</span>
+  </div>
+</footer>
+
+<dialog id="detailsDlg" aria-labelledby="dlgTitle">
+  <form class="dlg" id="detailsForm" novalidate>
+    <div class="dlg-head">
+      <h2 id="dlgTitle">Your details</h2>
+      <button class="close" style="display:grid" type="button" id="dlgClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="fixed" id="dlgFixed"></p>
+    <label class="field">Your name<input id="dName" maxlength="120" autocomplete="name"></label>
+    <div class="two">
+      <label class="field">Phone<input id="dPhone" type="tel" maxlength="40" autocomplete="tel"></label>
+      <label class="field">Email<input id="dEmail" type="email" maxlength="160" autocomplete="email"></label>
+    </div>
+    <label class="field">Venue<input id="dVenue" maxlength="200"></label>
+    <div class="two">
+      <label class="field">Music starts<input id="dStart" type="time"></label>
+      <label class="field">Music ends<input id="dFinish" type="time"></label>
+    </div>
+    <label class="field">Anything Oliver should know?<textarea id="dMessage" maxlength="2000" placeholder="Theme, ages, special moments, the first dance…"></textarea></label>
+    <p class="msg" id="dlgMsg" role="alert"></p>
+    <div class="dlg-foot">
+      <p>Only Oliver sees these. They're used to organise your booking.</p>
+      <button class="btn btn-grad" type="submit" id="dlgSave">Save details</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const API = String(window.SONG_REQUESTS_API || '').trim();
+  const TYPES = { must: 'Must play', want: 'Would like', avoid: 'Do not play' };
+  const SHORT = { must: 'Must play', want: 'Would like', avoid: "Don't play" };
+  const STATUS = { Added: "Oliver's got it", Played: 'Played', "Can't get": "Oliver can't get this one" };
+  const PAGE = 80;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const norm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+  const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+  const S = { pin: '', customer: null, requests: [], songs: [], byId: new Map(), list: [], shown: 0, open: '', dirty: {}, saveError: false };
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode or full */ } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
+  };
+
+  /* ---------- API ---------- */
+  class ApiError extends Error { constructor(m, code) { super(m); this.code = code; } }
+  async function api(action, data) {
+    if (!API) throw new ApiError("Song requests aren't switched on yet. Check back soon.", 'setup');
+    let res;
+    try {
+      res = await fetch(API, { method: 'POST', redirect: 'follow', body: JSON.stringify(Object.assign({ action }, data)) });
+    } catch (e) {
+      throw new ApiError("Can't reach the request list. Check your connection and try again.", 'net');
+    }
+    let out;
+    try { out = await res.json(); } catch (e) { throw new ApiError('The request list had a hiccup. Try again in a minute.', 'net'); }
+    if (!out.ok) throw new ApiError(out.error || 'Something went wrong.', out.code);
+    return out;
+  }
+
+  /* ---------- views ---------- */
+  function show(view) {
+    $('gate').hidden = view !== 'gate';
+    $('loading').hidden = view !== 'loading';
+    $('app').hidden = view !== 'app';
+    $('topActions').hidden = view !== 'app';
+    document.body.classList.toggle('in-app', view === 'app');
+  }
+
+  let toastTimer;
+  function toast(text) {
+    const t = $('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  /* ---------- PIN gate ---------- */
+  function showGate(msg) {
+    show('gate');
+    $('pin').value = '';
+    $('pinMsg').textContent = msg || '';
+    setGateBusy(false);
+    paintPin();
+    if (!API) { $('pinGo').disabled = true; $('pin').disabled = true; return; }
+    requestAnimationFrame(() => $('pin').focus({ preventScroll: true }));
+  }
+  function setGateBusy(on) {
+    $('pinGo').disabled = on;
+    $('pin').readOnly = on;
+    $('pinGo').textContent = on ? 'Opening…' : 'Open my list';
+  }
+  function paintPin() {
+    const v = $('pin').value;
+    const focused = document.activeElement === $('pin');
+    [...document.querySelectorAll('.pin-boxes span')].forEach((b, i) => {
+      b.textContent = v[i] ? '•' : '';
+      b.classList.toggle('cur', focused && (i === v.length || (v.length === 4 && i === 3)));
+    });
+    drawWave(v.length);
+  }
+  function drawWave(n) {
+    const cv = $('pinWave');
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const x = cv.getContext('2d');
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const N = 40, gap = 3, bw = (w - gap * (N - 1)) / N;
+    const g = x.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, '#10daa4'); g.addColorStop(0.52, '#3ea8ff'); g.addColorStop(1, '#9b6bff');
+    const lit = Math.round(N * n / 4);
+    for (let i = 0; i < N; i++) {
+      const amp = 0.22 + 0.78 * Math.abs(Math.sin(i * 1.71) * Math.cos(i * 0.43 + 1));
+      const bh = Math.max(4, h * amp);
+      x.fillStyle = i < lit ? g : 'rgba(255,255,255,.14)';
+      x.beginPath();
+      if (x.roundRect) x.roundRect(i * (bw + gap), (h - bh) / 2, bw, bh, Math.min(bw / 2, 2.5));
+      else x.rect(i * (bw + gap), (h - bh) / 2, bw, bh);
+      x.fill();
+    }
+  }
+  $('pin').addEventListener('input', () => {
+    const v = $('pin').value.replace(/\D/g, '').slice(0, 4);
+    $('pin').value = v;
+    $('pinMsg').textContent = '';
+    paintPin();
+    if (v.length === 4) submitPin();
+  });
+  $('pin').addEventListener('focus', paintPin);
+  $('pin').addEventListener('blur', paintPin);
+  $('pinForm').addEventListener('submit', e => { e.preventDefault(); submitPin(); });
+  function submitPin() {
+    const v = $('pin').value;
+    if ($('pinGo').disabled) return;
+    if (v.length !== 4) { $('pinMsg').textContent = 'Enter all 4 digits.'; return; }
+    login(v, true);
+  }
+  function shake() {
+    const f = $('pinField');
+    f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+  }
+
+  /* ---------- login + library ---------- */
+  async function login(pin, fromGate) {
+    if (fromGate) setGateBusy(true); else show('loading');
+    try {
+      const res = await api('login', { pin });
+      S.pin = pin;
+      S.customer = res.customer;
+      S.requests = res.requests || [];
+      store.set('sr.pin', pin);
+      if (fromGate) { show('loading'); }
+      await loadLibrary(res.library || {});
+      renderIntro();
+      buildGenres();
+      applyFilters();
+      renderList();
+      show('app');
+      window.scrollTo(0, 0);
+    } catch (err) {
+      if (err.code === 'pin' || err.code === 'off') store.del('sr.pin');
+      showGate(err.message);
+      if (fromGate) shake();
+    }
+  }
+
+  async function loadLibrary(meta) {
+    let cached = null;
+    try { cached = JSON.parse(store.get('sr.lib') || 'null'); } catch (e) { cached = null; }
+    let rows;
+    if (cached && cached.v === meta.version && Array.isArray(cached.songs)) {
+      rows = cached.songs;
+    } else {
+      $('loadingText').textContent = 'Loading the library…';
+      const res = await api('library', { pin: S.pin });
+      rows = res.songs || [];
+      store.set('sr.lib', JSON.stringify({ v: res.version, songs: rows }));
+    }
+    S.songs = rows.map(a => {
+      const s = { id: String(a[0]), artist: String(a[1] == null ? '' : a[1]), title: String(a[2] == null ? '' : a[2]), version: String(a[3] == null ? '' : a[3]), genre: String(a[4] == null ? '' : a[4]), bpm: Number(a[5]) || 0, added: String(a[6] == null ? '' : a[6]) };
+      s.genres = s.genre.split(/[,/;]/).map(g => g.trim()).filter(Boolean);
+      s.hay = ' ' + norm(s.title + ' ' + s.version + ' ' + s.artist + ' ' + s.genre);
+      return s;
+    });
+    S.byId = new Map(S.songs.map(s => [s.id, s]));
+  }
+
+  /* ---------- intro + details ---------- */
+  function fmtDate(d) {
+    const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return String(d || '');
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  }
+  function fmtTime(t) {
+    const m = String(t || '').match(/^(\d{1,2}):(\d{2})/);
+    if (!m) return String(t || '');
+    let h = +m[1];
+    const ap = h >= 12 ? 'pm' : 'am';
+    h = h % 12 || 12;
+    return h + (m[2] === '00' ? '' : ':' + m[2]) + ap;
+  }
+  function renderIntro() {
+    const c = S.customer || {};
+    const first = String(c.name || '').trim().split(/\s+/)[0];
+    $('hello').textContent = first ? 'Hi ' + first : 'Hi there';
+    const times = c.start && c.finish ? fmtTime(c.start) + '–' + fmtTime(c.finish) : c.start ? 'from ' + fmtTime(c.start) : '';
+    const bits = [c.event, fmtDate(c.date), c.venue, times].filter(Boolean);
+    $('eventLine').textContent = bits.join(' · ');
+    $('eventLine').hidden = !bits.length;
+    $('nudge').hidden = !!(c.phone || c.email);
+  }
+  function openDetails() {
+    const c = S.customer || {};
+    $('dlgFixed').textContent = [c.event, fmtDate(c.date)].filter(Boolean).join(' · ') || 'Your booking with Oliver';
+    $('dName').value = c.name || '';
+    $('dPhone').value = c.phone || '';
+    $('dEmail').value = c.email || '';
+    $('dVenue').value = c.venue || '';
+    $('dStart').value = /^\d{2}:\d{2}$/.test(c.start || '') ? c.start : '';
+    $('dFinish').value = /^\d{2}:\d{2}$/.test(c.finish || '') ? c.finish : '';
+    $('dMessage').value = c.message || '';
+    $('dlgMsg').textContent = '';
+    $('detailsDlg').showModal();
+  }
+  $('detailsBtn').addEventListener('click', openDetails);
+  $('nudgeBtn').addEventListener('click', openDetails);
+  $('dlgClose').addEventListener('click', () => $('detailsDlg').close());
+  $('detailsForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('dEmail').value.trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('dlgMsg').textContent = 'That email address looks wrong.'; $('dEmail').focus(); return; }
+    const details = { name: $('dName').value, phone: $('dPhone').value, email, venue: $('dVenue').value, start: $('dStart').value, finish: $('dFinish').value, message: $('dMessage').value };
+    $('dlgSave').disabled = true; $('dlgSave').textContent = 'Saving…';
+    try {
+      const res = await api('saveDetails', { pin: S.pin, details });
+      S.customer = res.customer;
+      renderIntro();
+      $('detailsDlg').close();
+      toast('Details saved');
+    } catch (err) {
+      if (err.code === 'pin' || err.code === 'off') { $('detailsDlg').close(); return kicked(err.message); }
+      $('dlgMsg').textContent = err.message;
+    } finally {
+      $('dlgSave').disabled = false; $('dlgSave').textContent = 'Save details';
+    }
+  });
+
+  /* ---------- library list ---------- */
+  function buildGenres() {
+    const count = new Map();
+    S.songs.forEach(s => s.genres.forEach(g => count.set(g, (count.get(g) || 0) + 1)));
+    const list = [...count].filter(([, n]) => n >= 3).sort((a, b) => collator.compare(a[0], b[0]));
+    const sel = $('genre');
+    const keep = sel.value;
+    sel.innerHTML = '<option value="">All genres</option>' + list.map(([g, n]) => `<option value="${esc(g)}">${esc(g)} (${n})</option>`).join('');
+    sel.value = list.some(([g]) => g === keep) ? keep : '';
+    sel.parentElement.hidden = list.length < 2;
+  }
+  function applyFilters() {
+    const q = norm($('q').value);
+    const words = q ? q.split(' ') : [];
+    const g = $('genre').value;
+    const sort = $('sort').value;
+    const list = S.songs.filter(s => (!g || s.genres.includes(g)) && words.every(w => s.hay.includes(w)));
+    if (sort === 'title') list.sort((a, b) => collator.compare(a.title, b.title) || collator.compare(a.artist, b.artist));
+    else if (sort === 'artist') list.sort((a, b) => collator.compare(a.artist, b.artist) || collator.compare(a.title, b.title));
+    else list.sort((a, b) => (a.added < b.added ? 1 : a.added > b.added ? -1 : 0) || collator.compare(a.title, b.title));
+    if (words.length) {
+      // songs whose title starts with the search come first
+      const starts = s => norm(s.title).startsWith(q) ? 0 : 1;
+      list.sort((a, b) => starts(a) - starts(b));
+    }
+    S.list = list;
+    S.shown = Math.min(list.length, PAGE);
+    S.open = '';
+    renderSongs();
+  }
+  function reqBySong() {
+    const m = new Map();
+    S.requests.forEach(r => { if (r.songId) m.set(r.songId, r); });
+    return m;
+  }
+  function songRow(s, map) {
+    const r = map.get(s.id);
+    const type = r ? r.type : '';
+    const open = S.open === s.id;
+    const meta = [s.genres.slice(0, 2).join(', '), s.bpm ? Math.round(s.bpm) + ' BPM' : ''].filter(Boolean).join(' · ');
+    return `<li class="song${type ? ' is-' + type : ''}${open ? ' open' : ''}" data-id="${esc(s.id)}">` +
+      `<button class="song-main" type="button" aria-expanded="${open}"${open ? ` aria-controls="ch-${esc(s.id)}"` : ''}>` +
+      `<span class="t">${esc(s.title)}${s.version ? ` <span class="v">${esc(s.version)}</span>` : ''}</span>` +
+      `<span class="a">${esc(s.artist)}</span>` +
+      (meta ? `<span class="m">${esc(meta)}</span>` : '') +
+      (type ? `<span class="state ${type}">${SHORT[type]}</span>`
+        : `<span class="state add"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></span>`) +
+      `</button>` +
+      (open ? `<div class="choices" id="ch-${esc(s.id)}" role="group" aria-label="${esc('Choose a list for ' + s.title)}">` +
+        ['must', 'want', 'avoid'].map(t => `<button type="button" class="choice ${t}" data-type="${t}" aria-pressed="${type === t}">${SHORT[t]}</button>`).join('') +
+        (type ? '<button type="button" class="choice remove" data-act="remove">Remove</button>' : '') +
+        '</div>' : '') +
+      '</li>';
+  }
+  function renderSongs() {
+    const map = reqBySong();
+    $('songs').innerHTML = S.list.slice(0, S.shown).map(s => songRow(s, map)).join('');
+    const total = S.songs.length;
+    const filtered = $('q').value.trim() || $('genre').value;
+    $('libCount').textContent = filtered ? `${S.list.length.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} songs` : `${total.toLocaleString('en-GB')} songs`;
+    $('more').hidden = S.shown >= S.list.length;
+    $('noMatch').hidden = S.list.length > 0 || !total;
+    if (!total) $('songs').innerHTML = '<li class="no-match">The library is being updated. Check back soon, or ask Oliver for songs using the form.</li>';
+  }
+  function rerenderRow(id, focus) {
+    const li = $('songs').querySelector(`.song[data-id="${CSS.escape(id)}"]`);
+    const s = S.byId.get(id);
+    if (!li || !s) return;
+    li.outerHTML = songRow(s, reqBySong());
+    if (focus) {
+      const fresh = $('songs').querySelector(`.song[data-id="${CSS.escape(id)}"] ${focus}`);
+      if (fresh) fresh.focus();
+    }
+  }
+  let qTimer;
+  $('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(applyFilters, 120); });
+  $('genre').addEventListener('change', applyFilters);
+  $('sort').addEventListener('change', applyFilters);
+  $('more').addEventListener('click', () => {
+    const first = S.shown;
+    S.shown = Math.min(S.list.length, S.shown + PAGE);
+    renderSongs();
+    const li = $('songs').children[first];
+    if (li) li.querySelector('.song-main').focus();
+  });
+  $('songs').addEventListener('click', e => {
+    const li = e.target.closest('.song');
+    if (!li) return;
+    const id = li.dataset.id;
+    const pick = e.target.closest('[data-type]');
+    if (pick) {
+      setSongType(id, pick.dataset.type);
+      S.open = '';
+      rerenderRow(id, '.song-main');
+      return;
+    }
+    if (e.target.closest('[data-act="remove"]')) {
+      const r = reqBySong().get(id);
+      S.open = '';
+      if (r) removeRequest(r.id);
+      rerenderRow(id, '.song-main');
+      return;
+    }
+    if (e.target.closest('.song-main')) {
+      const prev = S.open;
+      S.open = prev === id ? '' : id;
+      if (prev && prev !== id) rerenderRow(prev);
+      rerenderRow(id, S.open ? '.choice[aria-pressed="true"], .choice.must' : '.song-main');
+    }
+  });
+  $('songs').addEventListener('keydown', e => {
+    if (e.key === 'Escape' && S.open) { const id = S.open; S.open = ''; rerenderRow(id, '.song-main'); }
+  });
+
+  /* ---------- the request list ---------- */
+  const newId = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  let chain = Promise.resolve();
+  let pending = 0;
+  function queue(action, data) {
+    pending++;
+    paintSave();
+    chain = chain.then(async () => {
+      try {
+        const res = await api(action, Object.assign({ pin: S.pin }, data));
+        pending--;
+        S.saveError = false;
+        if (!pending && res.requests) adopt(res.requests);
+      } catch (err) {
+        pending--;
+        if (err.code === 'pin' || err.code === 'off') { kicked(err.message); return; }
+        S.saveError = true;
+        toast(err.code === 'net' ? "Couldn't save that. Check your connection." : err.message);
+        try { const res = await api('login', { pin: S.pin }); if (!pending) adopt(res.requests || [], true); } catch (e) { /* stay as is */ }
+      }
+      paintSave();
+    });
+  }
+  function adopt(list, force) {
+    list.forEach(r => { if (S.dirty[r.id] !== undefined) r.note = S.dirty[r.id]; });
+    const sig = l => JSON.stringify(l.map(r => [r.id, r.type, r.note, r.status, r.title, r.artist]));
+    if (force || sig(list) !== sig(S.requests)) {
+      S.requests = list;
+      renderList();
+      renderSongs();
+    }
+  }
+  function paintSave() {
+    const el = $('saveState');
+    el.classList.toggle('err', S.saveError && !pending);
+    el.textContent = pending ? 'Saving…' : S.saveError ? 'Not saved' : S.requests.length ? 'Saved' : '';
+  }
+  function setSongType(songId, type) {
+    const s = S.byId.get(songId);
+    if (!s) return;
+    const r = S.requests.find(x => x.songId === songId);
+    if (r) {
+      if (r.type === type) return;
+      r.type = type;
+      queue('updateRequest', { id: r.id, type });
+    } else {
+      const id = newId();
+      S.requests.push({ id, type, songId, artist: s.artist, title: s.title, version: s.version, note: '', status: 'New' });
+      queue('addRequest', { request: { id, type, songId, artist: s.artist, title: s.title, version: s.version } });
+    }
+    renderList();
+    toast(`${s.title}: ${TYPES[type]}`);
+  }
+  function removeRequest(id) {
+    const r = S.requests.find(x => x.id === id);
+    if (!r) return;
+    S.requests = S.requests.filter(x => x.id !== id);
+    delete S.dirty[id];
+    queue('removeRequest', { id });
+    renderList();
+    toast(`Removed ${r.title}`);
+  }
+  function itemRow(r) {
+    const st = STATUS[r.status] || (r.songId ? '' : 'Not in the library yet');
+    const note = S.dirty[r.id] !== undefined ? S.dirty[r.id] : r.note;
+    return `<li class="item" data-id="${esc(r.id)}">` +
+      `<div><b>${esc(r.title)}</b>` +
+      (r.artist || r.version ? `<span class="sub">${esc([r.artist, r.version].filter(Boolean).join(' · '))}</span>` : '') +
+      (st ? `<span class="status${STATUS[r.status] ? '' : ' wait'}">${esc(st)}</span>` : '') + '</div>' +
+      `<select data-k="type" aria-label="${esc('Move ' + r.title + ' to another list')}">` +
+      ['must', 'want', 'avoid'].map(t => `<option value="${t}"${r.type === t ? ' selected' : ''}>${SHORT[t]}</option>`).join('') + '</select>' +
+      `<button class="x" type="button" data-k="remove" aria-label="${esc('Remove ' + r.title)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` +
+      `<input class="note" data-k="note" value="${esc(note)}" maxlength="300" placeholder="Add a note, like “first dance”" aria-label="${esc('Note for ' + r.title)}">` +
+      '</li>';
+  }
+  function renderList() {
+    const a = document.activeElement;
+    const keep = a && $('groups').contains(a) ? { id: a.closest('.item') && a.closest('.item').dataset.id, k: a.dataset.k, s: a.selectionStart, e: a.selectionEnd } : null;
+    const total = S.requests.length;
+    const groups = ['must', 'want', 'avoid'].map(t => ({ t, items: S.requests.filter(r => r.type === t) })).filter(g => g.items.length);
+    $('groups').innerHTML = total
+      ? groups.map(g => `<section class="group ${g.t}" aria-label="${TYPES[g.t]}"><h3>${TYPES[g.t]} <span>${g.items.length}</span></h3><ul>${g.items.map(itemRow).join('')}</ul></section>`).join('')
+      : '<p class="empty-list">Nothing on your list yet. Tap any song in the library to add it.</p>';
+    if (keep && keep.id) {
+      const el = $('groups').querySelector(`.item[data-id="${CSS.escape(keep.id)}"] [data-k="${keep.k}"]`);
+      if (el) {
+        el.focus({ preventScroll: true });
+        if (keep.k === 'note' && keep.s != null) { try { el.setSelectionRange(keep.s, keep.e); } catch (e) { /* ignore */ } }
+      }
+    }
+    const must = S.requests.filter(r => r.type === 'must').length;
+    const avoid = S.requests.filter(r => r.type === 'avoid').length;
+    $('listSum').textContent = total ? `${total} song${total === 1 ? '' : 's'}` + (must ? ` · ${must} must play` : '') + (avoid ? ` · ${avoid} to avoid` : '') : '';
+    $('fabCount').textContent = total;
+    paintSave();
+  }
+  const noteTimers = {};
+  function saveNote(id) {
+    clearTimeout(noteTimers[id]);
+    if (S.dirty[id] === undefined) return;
+    const note = S.dirty[id];
+    const r = S.requests.find(x => x.id === id);
+    if (r) r.note = note;
+    delete S.dirty[id];
+    queue('updateRequest', { id, note });
+  }
+  $('groups').addEventListener('input', e => {
+    if (e.target.dataset.k !== 'note') return;
+    const id = e.target.closest('.item').dataset.id;
+    S.dirty[id] = e.target.value;
+    clearTimeout(noteTimers[id]);
+    noteTimers[id] = setTimeout(() => saveNote(id), 1500);
+  });
+  $('groups').addEventListener('change', e => {
+    const item = e.target.closest('.item');
+    if (!item) return;
+    const id = item.dataset.id;
+    if (e.target.dataset.k === 'note') { saveNote(id); return; }
+    if (e.target.dataset.k === 'type') {
+      const r = S.requests.find(x => x.id === id);
+      if (!r) return;
+      r.type = e.target.value;
+      queue('updateRequest', { id, type: r.type });
+      renderList();
+      renderSongs();
+      toast(`${r.title}: ${TYPES[r.type]}`);
+    }
+  });
+  $('groups').addEventListener('click', e => {
+    const btn = e.target.closest('[data-k="remove"]');
+    if (!btn) return;
+    const item = btn.closest('.item');
+    const next = item.nextElementSibling || item.previousElementSibling;
+    const nextId = next && next.dataset.id;
+    removeRequest(item.dataset.id);
+    renderSongs();
+    const target = nextId && $('groups').querySelector(`.item[data-id="${CSS.escape(nextId)}"] [data-k="remove"]`);
+    (target || $('listTitle')).focus();
+  });
+  $('askForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = $('askTitle').value.trim();
+    const artist = $('askArtist').value.trim();
+    if (!title) { $('askTitle').focus(); toast('Add the name of the song'); return; }
+    const type = $('askType').value;
+    const id = newId();
+    S.requests.push({ id, type, songId: '', artist, title, version: '', note: '', status: 'New' });
+    queue('addRequest', { request: { id, type, title, artist } });
+    $('askTitle').value = ''; $('askArtist').value = '';
+    renderList();
+    toast(`Added ${title}`);
+  });
+  $('askAnyway').addEventListener('click', () => {
+    $('askTitle').value = $('q').value.trim();
+    openPanel(true);
+    $('askArtist').focus();
+  });
+
+  /* ---------- phone: the list slides up ---------- */
+  const mq = window.matchMedia('(max-width: 959.98px)');
+  function openPanel(silent) {
+    if (!mq.matches) { if (silent) $('askForm').scrollIntoView({ block: 'nearest' }); return; }
+    $('panel').classList.add('open');
+    $('listFab').setAttribute('aria-expanded', 'true');
+    document.body.classList.add('locked');
+    if (!silent) setTimeout(() => $('listTitle').focus({ preventScroll: true }), 60);
+  }
+  function closePanel() {
+    if (!$('panel').classList.contains('open')) return;
+    $('panel').classList.remove('open');
+    $('listFab').setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('locked');
+    $('listFab').focus({ preventScroll: true });
+  }
+  $('listFab').addEventListener('click', () => openPanel());
+  $('panelClose').addEventListener('click', closePanel);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('panel').classList.contains('open') && !$('detailsDlg').open) closePanel(); });
+  mq.addEventListener('change', () => { $('panel').classList.remove('open'); document.body.classList.remove('locked'); $('listFab').setAttribute('aria-expanded', 'false'); });
+
+  /* ---------- log out ---------- */
+  function resetState() {
+    S.pin = ''; S.customer = null; S.requests = []; S.dirty = {}; S.open = ''; S.saveError = false;
+    $('q').value = '';
+    $('panel').classList.remove('open');
+    document.body.classList.remove('locked');
+  }
+  function kicked(msg) {
+    store.del('sr.pin');
+    resetState();
+    showGate(msg);
+  }
+  $('logoutBtn').addEventListener('click', async () => {
+    Object.keys(S.dirty).forEach(saveNote);
+    await chain;
+    store.del('sr.pin');
+    resetState();
+    showGate('');
+    $('pinMsg').textContent = '';
+    toast("Logged out. Your list is saved.");
+  });
+  window.addEventListener('beforeunload', e => {
+    if (pending || Object.keys(S.dirty).length) { Object.keys(S.dirty).forEach(saveNote); e.preventDefault(); e.returnValue = ''; }
+  });
+  window.addEventListener('resize', () => { if (!$('gate').hidden) drawWave($('pin').value.length); });
+
+  /* ---------- start ---------- */
+  let pin = '';
+  const fromLink = decodeURIComponent(location.hash.replace(/^#/, '')).match(/^(?:pin=)?(\d{4})$/);
+  if (fromLink) {
+    pin = fromLink[1];
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  if (!pin) pin = store.get('sr.pin') || '';
+  if (!API) showGate("Song requests aren't switched on yet. Check back soon.");
+  else if (pin) login(pin, false);
+  else showGate();
+})();
+</script>
+</body>
+</html>
